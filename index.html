@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archivio Nazionale Italiano Digitale — Dodici secoli, un solo archivio</title>
+<meta name="description" content="Il progetto per fotografare, trascrivere e rendere interrogabili con l'intelligenza artificiale dodici secoli di documenti degli Archivi di Stato italiani. Spiegazione e demo interattiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IM+Fell+DW+Pica:ital@0;1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239b2c1f'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='white' text-anchor='middle'%3EAN%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css?v=17">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Archivio Nazionale Italiano, inizio pagina"><span class="seal">AN</span><span class="brand-t">Archivio Nazionale Italiano</span></a>
+    <a class="cta" href="#demo">Prova la demo <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="home">
+  <div class="wrap">
+    <div class="eyebrow">Proposta di progetto · Archivi di Stato</div>
+    <h1>Dodici secoli. Sette miliardi di&nbsp;pagine. <em>Un solo archivio.</em></h1>
+    <div class="hero-sub">
+      <p class="lead">L'Italia conserva negli Archivi di Stato dodici secoli di documenti originali, e più del 90% non è mai stato letto da nessuno. Il progetto propone di fotografarli tutti, trasformarli in testo e renderli interrogabili con l'intelligenza artificiale, aperti a chiunque nel mondo.</p>
+      <div class="hero-actions">
+        <a class="btn red" href="#demo">Prova la demo <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#patrimonio">Inizia il percorso <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="process" role="img" aria-label="Animazione: una riga latina del 1340 viene scritta, scansionata, trascritta, tradotta in italiano e archiviata.">
+    <canvas id="heroCanvas"></canvas>
+  </div>
+  <div class="wrap"><p class="process-cap">Venezia, Senato, <i>Deliberazioni miste</i>, reg. XIX, c. 1r · 9 marzo 1340. Il percorso di ogni riga: carta, trascrizione, traduzione, archivio.</p></div>
+</header>
+
+<section class="figures" aria-label="Il progetto in quattro numeri">
+  <div class="wrap fig-grid">
+    <div><b data-count="90" data-suffix="%" data-prefix="&gt;">0</b><span>dei documenti non è mai stato consultato</span></div>
+    <div><b data-count="1.3" data-dec="1" data-suffix=" mln">0</b><span>anni-persona per leggerlo tutto a mano</span></div>
+    <div><b data-count="15" data-suffix=" anni">0</b><span>per digitalizzarlo con le macchine</span></div>
+    <div><b data-count="80" data-suffix=" mln">0</b><span>discendenti di italiani nel mondo</span></div>
+  </div>
+</section>
+
+<!-- ============ PATRIMONIO ============ -->
+<section id="patrimonio">
+  <div class="wrap">
+    <div class="grid-2">
+      <div class="reveal">
+        <div class="chap"><span class="chap-n">I</span><span class="chap-t">Il patrimonio</span></div>
+        <h2>Uno dei più grandi giacimenti di conoscenza inesplorati d'Europa</h2>
+        <p class="lead">Non è un archivio: è la somma di molti archivi, prodotti da tutte le autorità che hanno governato l'Italia dal Medioevo a oggi. Archivio Centrale dello Stato, 102 Archivi di Stato, 32 Sezioni. <span class="src">Nota</span></p>
+        <p class="reasons-h">Unico per tre ragioni</p>
+        <ol class="reasons">
+          <li><b>Dodici secoli</b><span>coperti senza interruzioni, dal Medioevo a oggi.</span></li>
+          <li><b>Decine di Stati</b><span>diversi, ciascuno con la propria cancelleria.</span></li>
+          <li><b>Le persone comuni</b><span>e la loro vita quotidiana: contratti, processi, testamenti, catasti, registri dei morti. Non solo i potenti.</span></li>
+        </ol>
+      </div>
+      <div class="reveal card">
+        <h3>Su 100 documenti conservati…</h3>
+        <p class="muted small">Ogni rettangolo rappresenta l'1% del patrimonio.</p>
+        <div class="boxes" id="boxes"></div>
+        <div class="legend">
+          <span style="--c:var(--red)">consultati almeno una volta</span>
+          <span style="--c:var(--paper-3)">mai aperti da nessuno</span>
+          <span style="--c:var(--teal)">consultabili online, dopo il progetto</span>
+        </div>
+        <button class="btn sm red" id="boxesBtn" style="margin-top:18px">Accendi l'archivio digitale</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:80px">
+      <div class="reveal">
+        <h3>La consistenza, voce per voce</h3>
+        <p class="muted small">Unità fisiche conservate. Rilevazione 2021, Ufficio Statistica del Ministero della Cultura <span class="src">Nota</span></p>
+        <div class="bars" id="consBars"></div>
+        <p class="small muted" style="margin-top:14px">Un faldone non è un documento: è un contenitore con centinaia di carte. Per questo le immagini da produrre sono “diversi miliardi” <span class="src">Siav</span>; l'ipotesi centrale è 7 miliardi <span class="src">stima</span>.</p>
+      </div>
+      <div class="reveal">
+        <h3>Gli strati della storia</h3>
+        <p class="muted small">Chi ha prodotto i documenti che oggi sono negli Archivi di Stato</p>
+        <div class="strata">
+          <div class="stratum"><b>Italia unita</b><span>Repubblica Italiana (in crescita continua), Regno d'Italia</span></div>
+          <div class="stratum"><b>Stati preunitari</b><span>Regno di Sardegna, Lombardo-Veneto, Parma e Piacenza, Modena e Reggio, Granducato di Toscana, Stato Pontificio, Due Sicilie</span></div>
+          <div class="stratum"><b>Stati d'età moderna</b><span>Repubbliche di Venezia, Genova e Lucca, Mantova, Monferrato, Trento e Bressanone, Urbino, Regno di Sicilia</span></div>
+          <div class="stratum"><b>Medioevo</b><span>Comuni e Signorie del Settentrione, monarchie normanno-sveva e angioina nel Meridione</span></div>
+          <div class="stratum"><b>Fondi trasversali</b><span>Archivi notarili dal XIII secolo, corporazioni religiose soppresse, famiglie e imprese</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:80px" class="reveal">
+      <h3>Dove si trova: il patrimonio regione per regione</h3>
+      <p class="muted small">Mappa schematica: ogni riquadro è una regione. Clicca per i dettagli. Fonte: <span class="src">Siav</span> Allegato 1.</p>
+      <div class="carto-toggle" id="cartoToggle">
+        <button class="on" data-k="c">Materiale cartaceo</button>
+        <button data-k="p">Pergamene</button>
+      </div>
+      <div class="carto-wrap">
+        <div class="carto" id="carto"></div>
+        <div class="region-info" id="regionInfo"></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:80px">
+      <div class="reveal">
+        <div class="eyebrow">Un documento per capire la profondità</div>
+        <h3>Il registro XIX del Senato della Serenissima</h3>
+        <p>98 fogli di pergamena, circa 33 × 42 cm, con le decisioni del Senato veneziano dal <b>9 marzo 1340 al 26 luglio 1341</b>. Trenta-quarantacinque righe per foglio, una decina di mani diverse. <span class="src">Senato</span></p>
+        <p>Oltre <b>900 deliberazioni</b> in sedici mesi: istruzioni ai conti di Arbe, Zara e Nona sull'arrivo del re d'Ungheria, la difesa dei diritti di un vescovo presso la curia papale, lo status di un fiorentino residente a Capodistria. Ogni atto riporta proponenti e voti.</p>
+        <p>L'edizione nasce da un progetto ideato da Fernand Braudel, sospeso e dimenticato; è uscita a stampa nel 2004, dopo due verifiche integrali sull'originale. <b>Un organo di governo, sedici mesi, un volume: decenni di lavoro di specialisti.</b></p>
+        <a class="btn sm" href="#demo">Apri questo registro nella demo →</a>
+      </div>
+      <div class="reveal card">
+        <h3>Un patrimonio a rischio</h3>
+        <ul style="padding-left:18px;margin:0">
+          <li style="margin-bottom:10px">Di quasi tutto <b>non esiste copia</b>: se l'originale si perde, non resta nulla. <span class="src">Nota</span></li>
+          <li style="margin-bottom:10px">Ogni consultazione espone il documento a usura; un errore di ricollocazione equivale di solito alla <b>perdita definitiva</b>. <span class="src">Siav</span></li>
+          <li style="margin-bottom:10px">Molte sedi sono edifici storici non climatizzati; a Venezia cadono frammenti di carta dagli scaffali. <span class="src">Nature</span></li>
+          <li>I primi <b>14 registri</b> del Senato veneziano (1293–1332) sono già bruciati negli incendi di Palazzo Ducale. <span class="src">Senato</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCALA ============ -->
+<section id="scala" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">II</span><span class="chap-t">La scala umana</span></div>
+      <h2>Una vita non basta. Nemmeno mille.</h2>
+      <p class="lead">Leggere l'intero patrimonio a mano richiederebbe circa <b>1,3 milioni di anni</b> di lavoro di uno specialista; trascriverlo, circa <b>8 milioni</b>. Prova tu: quanti paleografi metteresti al lavoro? <span class="src">stima</span></p>
+    </div>
+    <div class="calc reveal" style="margin-top:34px">
+      <label for="paleo">Paleografi a tempo pieno</label>
+      <output id="paleoOut">2.300</output>
+      <input type="range" id="paleo" min="0" max="100" value="38" aria-label="Numero di paleografi">
+      <div class="muted small" id="paleoNote">Tutto il personale attuale degli archivi, se non facesse altro che leggere.</div>
+      <div class="calc-results">
+        <div><b id="rRead">—</b><span>anni per <b>leggere</b> tutto (25 pagine al giorno)</span></div>
+        <div><b id="rTrans">—</b><span>anni per <b>trascrivere</b> tutto (4 pagine al giorno)</span></div>
+        <div class="ai"><b>15–20</b><span>anni con scanner e AI: il limite è la scansione fisica, non la lettura <span class="src">Nota</span> <span class="src">Siav</span></span></div>
+      </div>
+      <div class="timeline-compare">
+        <div class="tc-row"><span>A mano (lettura)</span><div class="tc-track"><div class="tc-fill h" id="tcH" style="width:100%"></div><span class="tc-label" id="tcHl"></span></div></div>
+        <div class="tc-row"><span>Con le macchine</span><div class="tc-track"><div class="tc-fill m" id="tcM"></div><span class="tc-label" id="tcMl">15 anni</span></div></div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:34px">
+      <div class="card reveal"><div class="num">220.000</div><p class="small" style="margin-top:8px">pagine lette in una carriera di quarant'anni: lo <b>0,003%</b> del patrimonio. <span class="src">stima</span></p></div>
+      <div class="card reveal"><div class="num">3</div><p class="small" style="margin-top:8px">documenti al giorno: il ritmo dichiarato da uno storico dell'economia nell'archivio notarile di Barcellona. <span class="src">Nature</span></p></div>
+      <div class="card reveal"><div class="num">9 su 10</div><p class="small" style="margin-top:8px">Per ogni documento che uno studioso ha visto, almeno nove non li ha mai aperti nessuno. <span class="src">Nota</span></p></div>
+    </div>
+    <div class="reveal" style="margin-top:50px">
+      <h3>Perché leggere questi documenti è così difficile</h3>
+      <div class="difficulty">
+        <div><b>Scritture</b>Ogni epoca e cancelleria ha la sua grafia; nel registro del 1340 si alternano dieci mani.</div>
+        <div><b>Abbreviazioni</b>Il latino medievale è scritto per sigle da sciogliere una a una.</div>
+        <div><b>Lingue</b>Latino, veneziano e altri volgari, greco, ebraico, arabo, tedesco, francese, spagnolo.</div>
+        <div><b>Calendari e monete</b>L'anno inizia in date diverse a Firenze e a Venezia; lire, soldi, denari, ducati.</div>
+        <div><b>Cifrari</b>Parte dei dispacci diplomatici è scritta in codice.</div>
+        <div><b>Danni</b>Umidità, tarli, frammenti tagliati dai rilegatori.</div>
+        <div><b>Nessun indice</b>Si conosce il faldone, non che cosa contiene.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERCHÉ ADESSO ============ -->
+<section id="perche">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">III</span><span class="chap-t">Perché adesso</span></div>
+      <h2>Tre condizioni si sono allineate per la prima volta</h2>
+    </div>
+    <div class="three">
+      <div class="card reveal"><div class="k">1800</div><h3>Il modello attuale non regge</h3><p class="small">L'impianto risale alla seconda metà dell'Ottocento: 2.300 persone, 250 edifici (120 in affitto), circa 350 milioni l'anno. Un utente alla volta, in orari fissi; catalogati i faldoni, non i documenti. <span class="src">Nota</span></p></div>
+      <div class="card reveal"><div class="k">HTR</div><h3>La tecnologia è pronta</h3><p class="small">Scanner con voltapagina robotici, riconoscimento della scrittura a mano (Transkribus, eScriptorium), modelli linguistici che leggono il latino ed estraggono persone, luoghi, date con citazione della pagina. <span class="src">Nature</span> <span class="src">Overview</span></p></div>
+      <div class="card reveal"><div class="k">1/5</div><h3>Costa meno di non farlo</h3><p class="small">Gestire un documento in archivio costa oltre 1 euro; digitalizzarne un'immagine 0,05–0,50 euro. La digitalizzazione costa circa un quinto del bilancio annuo attuale. <span class="src">Siav</span></p></div>
+    </div>
+    <div class="grid-2" style="margin-top:60px">
+      <div class="reveal">
+        <h3>Il precedente: la Venice Time Machine</h3>
+        <p>Dal 2012 il Politecnico di Losanna, Ca' Foscari e l'Archivio di Stato di Venezia hanno dimostrato il metodo su un singolo archivio: 300 stanze, 80 km di scaffali, mille anni di documenti. <span class="src">Nature</span></p>
+        <ul>
+          <li>un nome trovato in un documento viene ritrovato in tutti gli altri manoscritti;</li>
+          <li>il catasto napoleonico del 1808, incrociato con il censimento del 1740, dice chi possedeva e chi affittava ogni edificio;</li>
+          <li>le persone citate insieme diventano una rete sociale di centinaia di migliaia di artigiani, bottegai e mercanti.</li>
+        </ul>
+        <p><b>Il progetto italiano porta questo metodo dalla scala di una città a quella di una nazione.</b></p>
+      </div>
+      <div class="reveal">
+        <h3>Che cosa cambia per chi cerca</h3>
+        <table class="vs">
+          <thead><tr><th>Oggi</th><th>Con l'Archivio Nazionale</th></tr></thead>
+          <tbody>
+            <tr><td>Viaggio fino all'archivio</td><td>Accesso da qualsiasi dispositivo</td></tr>
+            <tr><td>Un utente alla volta sull'originale</td><td>Utenti illimitati sulla copia digitale</td></tr>
+            <tr><td>Ricerca per fondo, serie, faldone</td><td>Ricerca per parola, nome, luogo, data, concetto</td></tr>
+            <tr><td>Serve saper leggere il latino antico</td><td>Trascrizione e traduzione automatica</td></tr>
+            <tr><td>Tre documenti al giorno</td><td>Milioni di pagine in pochi secondi</td></tr>
+            <tr><td>Nessuna copia di sicurezza</td><td>Copia digitale in più sedi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COME FUNZIONA ============ -->
+<section id="come" class="dark">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">IV</span><span class="chap-t">Come funziona</span></div>
+      <h2>Dalla carta al dato, in otto passaggi</h2>
+      <p class="lead">I primi quattro producono la copia digitale, nei cantieri e nei depositi. Gli ultimi quattro la rendono leggibile e interrogabile, nel centro di calcolo. Segui una carta lungo la filiera.</p>
+    </div>
+    <div class="pipe-stations" id="stations"></div>
+    <div class="pipe-group"><div>Cantieri e depositi · la copia digitale</div><div>Centro di calcolo · il testo e la conoscenza</div></div>
+    <div class="pipe-stage">
+      <div class="stage-box" id="stageBox"></div>
+      <div class="stage-text" id="stageText"></div>
+    </div>
+    <div class="pipe-controls">
+      <button class="btn sm" id="pipePrev">← Indietro</button>
+      <button class="btn sm on" id="pipePlay">❚❚ Pausa</button>
+      <button class="btn sm" id="pipeNext">Avanti →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COSTRUZIONE / SIMULAZIONE ============ -->
+<section id="costruzione">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">V</span><span class="chap-t">Il cantiere nazionale</span></div>
+      <h2>Vent'anni in sessanta secondi</h2>
+      <p class="lead">Come si costruisce l'Archivio Nazionale, fase per fase: dalla progettazione ai 50 cantieri contemporanei, fino al completamento. Premi play o trascina il cursore.</p>
+    </div>
+    <div class="sim reveal">
+      <div class="sim-left">
+        <div class="carto" id="simCarto"></div>
+        <p class="small muted" style="margin-top:12px">Regioni colorate in proporzione alla quota di patrimonio già digitalizzata. Simulazione illustrativa sulle ipotesi del progetto.</p>
+      </div>
+      <div>
+        <div class="sim-time"><b id="simYear">Anno 0</b><span class="sim-phase" id="simPhase">Progettazione esecutiva</span></div>
+        <div class="sim-kpis">
+          <div class="kpi"><span>Cantieri attivi</span><b id="kCant">0</b></div>
+          <div class="kpi"><span>Operatori al lavoro</span><b id="kOp">0</b></div>
+          <div class="kpi r"><span>Immagini acquisite</span><b id="kImg">0</b></div>
+          <div class="kpi t"><span>Pagine trascritte e cercabili</span><b id="kTr">0</b></div>
+          <div class="kpi t"><span>Patrimonio consultabile online</span><b id="kPct">0%</b></div>
+        </div>
+        <div class="gantt" id="gantt"></div>
+        <div class="milestones" id="milestones"></div>
+        <div class="sim-controls">
+          <button class="btn sm" id="simPlay">▶ Avvia</button>
+          <input type="range" id="simRange" min="0" max="2000" value="0" aria-label="Tempo del progetto">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section id="demo" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">VI</span><span class="chap-t">Demo interattiva</span></div>
+      <h2>Chiedi al Senato</h2>
+      <p class="lead">Prova l'intero percorso su un documento vero: la prima carta del registro XIX delle <i>Deliberazioni miste</i> del Senato veneziano, 9 marzo 1340. Dalla scansione alla risposta che cita le fonti.</p>
+    </div>
+    <div class="demo-shell reveal">
+      <div class="demo-top">
+        <div class="url">archivionazionale.it / ASVe / Senato / Deliberazioni miste / reg. XIX / c. 1r</div>
+        <span class="demo-badge">DEMO SIMULATA</span>
+      </div>
+      <div class="demo-steps" id="demoSteps"></div>
+      <div class="demo-body">
+        <div class="demo-left" id="demoLeft"></div>
+        <div class="demo-right" id="demoRight"></div>
+      </div>
+      <div class="demo-nav">
+        <button class="btn sm ghost" id="demoPrev">← Passo precedente</button>
+        <span class="small muted" id="demoCount">1 / 7</span>
+        <button class="btn sm" id="demoNext">Passo successivo →</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px;max-width:900px">Questa è una dimostrazione: nessun modello di AI è in esecuzione. Il testo latino e i voti provengono dall'edizione a stampa del registro (F.-X. Leduc, Istituto Veneto, 2004) <span class="src">Senato</span>; la carta a sinistra è una ricostruzione grafica, non l'immagine dell'originale. Punteggi di affidabilità, traduzioni e risposte illustrano come si comporterebbe il sistema.</p>
+  </div>
+</section>
+
+<!-- ============ AI ============ -->
+<section id="ai">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">VII</span><span class="chap-t">Il livello di intelligenza artificiale</span></div>
+      <h2>Ogni risposta, con il suo documento</h2>
+      <p class="lead">L'AI serve a tre cose: trovare il documento giusto tra miliardi, spiegare che cosa dice, e dimostrare su quali fonti si basa ogni risposta. La terza è quella che distingue uno strumento di ricerca da un chatbot.</p>
+    </div>
+    <div class="rag reveal">
+      <div>L'utente pone una domanda in linguaggio naturale, in qualsiasi lingua.</div>
+      <div>Il sistema recupera i passi rilevanti: per parola, per significato, per struttura.</div>
+      <div>Un modello linguistico legge <b>solo</b> quei passi e compone la risposta.</div>
+      <div>Ogni affermazione rinvia a istituto, fondo, unità e carta, con la riga evidenziata.</div>
+      <div>Se le fonti non bastano, il sistema lo dice. <b>Non completa a memoria.</b></div>
+    </div>
+
+    <div class="search-modes">
+      <div class="card reveal"><h3>Per parola</h3><p class="small">Ricerca a tutto testo tollerante verso grafie antiche, abbreviazioni ed errori di trascrizione.</p><div class="ex">“Giovanni” → Zuane · Iohannes · Ioannes</div></div>
+      <div class="card reveal"><h3>Per significato</h3><p class="small">Una domanda in italiano o in inglese trova passi in latino o veneziano che parlano di quel tema senza usare quelle parole.</p><div class="ex">“carestia” → <i>propter victualliam que non esset</i></div></div>
+      <div class="card reveal"><h3>Per struttura</h3><p class="small">Interrogazioni su persone, luoghi, date, cariche e relazioni.</p><div class="ex">Chi ricopriva cariche a Firenze mentre era debitore di un banco mediceo?</div></div>
+    </div>
+
+    <div class="compare">
+      <div class="card bad reveal"><h3>Perché un chatbot generico non basta</h3>
+        <ul><li>mescola i documenti originali con i commenti posteriori;</li><li>confonde fatti contemporanei con catene di causa ed effetto;</li><li>colma in silenzio le pagine mancanti;</li><li>non sa indicare quali documenti sostengono una conclusione.</li></ul><p class="src" style="margin-top:10px">Overview</p></div>
+      <div class="card good reveal"><h3>Il nucleo di ricerca verificata</h3>
+        <ul><li>separa le prove dalle interpretazioni;</li><li>per ogni risultato indica l'insieme minimo di documenti che lo sostiene;</li><li>verifica se il risultato regge escludendo una fonte di parte;</li><li>le identificazioni dubbie restano ipotesi finché uno storico decide.</li></ul><p class="src" style="margin-top:10px">Overview</p></div>
+    </div>
+
+    <div class="reveal" style="margin-top:60px">
+      <h3>Il grafo della conoscenza</h3>
+      <p class="muted">Ogni persona, luogo, istituzione e carica diventa un nodo; ogni documento che li cita insieme crea un legame. Questo è il grafo estratto dalle prime sette delibere del registro XIX. Passa sopra un nodo.</p>
+      <div class="graph-box" id="graph"><div class="gl"><span style="--c:#2b8b95">persona</span><span style="--c:#c4563f">luogo</span><span style="--c:#a87a22">istituzione o carica</span><span class="sq" style="--c:#1e1a15">delibera</span></div></div>
+    </div>
+
+    <div class="reveal" style="margin-top:50px">
+      <h3>Cinque capacità del nucleo di ricerca verificata</h3>
+      <table class="capab">
+        <thead><tr><th>Capacità</th><th>Che cosa permette</th><th>Stato</th></tr></thead>
+        <tbody>
+          <tr><td><b>Prove separate dalle interpretazioni</b></td><td>Faldoni, trascrizioni, eventi e ipotesi restano distinti; per ogni risultato l'insieme minimo di documenti che lo sostiene.</td><td><span class="pill ok">Pronto</span></td></tr>
+          <tr><td><b>Tempo storico corretto</b></td><td>Distingue “nello stesso momento” da “uno ha portato all'altro”; segue lettere di cambio, grano, notizie, contagi di città in città.</td><td><span class="pill ok">Pronto</span></td></tr>
+          <tr><td><b>Contabilità esatta in monete antiche</b></td><td>Lire, soldi e denari (1:20:12), fiorini, ducati senza arrotondamenti; intervalli “almeno–al massimo” quando mancano pagine.</td><td><span class="pill ok">Pronto</span></td></tr>
+          <tr><td><b>Reti e strategie organizzative</b></td><td>Legami sovrapposti di parentela, credito, corporazione e carica; intermediari chiave.</td><td><span class="pill ok">Reti pronte</span> <span class="pill plan">Distorsione: pianificato</span></td></tr>
+          <tr><td><b>Confronti tra epoche</b></td><td>Una <i>societas</i> romana, una <i>commenda</i> medievale e una compagnia rinascimentale mantengono le proprie categorie.</td><td><span class="pill plan">Pianificato</span></td></tr>
+        </tbody>
+      </table>
+      <p class="src" style="margin-top:8px">Overview</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASI D'USO ============ -->
+<section id="casi" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">VIII</span><span class="chap-t">Casi d'uso</span></div>
+      <h2>Quindici modi in cui l'archivio cambia la nostra vita</h2>
+      <p class="lead">Un archivio leggibile dalle macchine serve a chiunque abbia bisogno di sapere come sono andate davvero le cose: giudici, medici, ingegneri, economisti, insegnanti, famiglie.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="cases" id="cases"></div>
+    <p class="small muted" style="margin-top:22px"><span class="badge doc">Documentato</span> esempi già dimostrati nelle fonti &nbsp;·&nbsp; <span class="badge sc">Scenario</span> risultati attesi, non ancora misurati.</p>
+  </div>
+</section>
+
+<!-- ============ PIANO ============ -->
+<section id="piano">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">IX</span><span class="chap-t">Il piano</span></div>
+      <h2>Come si fa, quanto ci vuole, quanto costa</h2>
+      <p class="lead">15–20 anni: un anno di preparazione, il portale online entro 12–15 mesi, poi la scansione a pieno regime su circa 50 sedi alla volta. <span class="src">Nota</span> <span class="src">Siav</span></p>
+    </div>
+
+    <div class="reveal" style="margin-top:40px">
+      <h3>Il percorso di un faldone nel cantiere</h3>
+      <p class="muted small">Ogni cantiere: un responsabile, un archivista, un tecnico informatico e circa 28 operatori. 300.000 € di dotazione tecnica per sede. <span class="src">Siav</span></p>
+      <div class="flow10">
+        <div><b>1</b>Prelievo</div><div><b>2</b>Pulizia</div><div><b>3</b>Esame dello stato</div><div><b>4</b>Preparazione</div><div><b>5</b>Identificazione</div>
+        <div><b>6</b>Acquisizione</div><div><b>7</b>Controllo qualità</div><div><b>8</b>Ricondiziona­mento</div><div><b>9</b>Trasferimento al Polo</div><div><b>10</b>Pubblicazione</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:40px">
+      <div class="card reveal"><div class="num">2,1 mln</div><p class="small" style="margin-top:8px">immagini al giorno per l'intero sistema, circa 42.000 per cantiere <span class="src">stima</span></p></div>
+      <div class="card reveal"><div class="num">1.400</div><p class="small" style="margin-top:8px">operatori su 50 sedi, più fino a 300 tra coordinatori, tecnici e archivisti, per 15 anni <span class="src">Siav</span></p></div>
+      <div class="card reveal"><div class="num">~100 PB</div><p class="small" style="margin-top:8px">di immagini master, conservate in almeno tre copie in due siti distanti <span class="src">stima</span></p></div>
+    </div>
+
+    <div class="cost-viz">
+      <div class="reveal">
+        <h3>Il preventivo annuo: 70–80 milioni</h3>
+        <p class="muted small">Per 15 anni, cioè 1,05–1,2 miliardi in totale <span class="src">Siav</span></p>
+        <div class="stack" id="stack"></div>
+        <div class="stack-legend" id="stackLegend"></div>
+        <p class="small muted" style="margin-top:12px">Una tantum all'avvio: 15 mln di infrastruttura tecnica, 2,5 mln di software, 2 mln di progettazione e Comitato Scientifico. Il livello di AI va stimato a parte nel pilota.</p>
+      </div>
+      <div class="reveal">
+        <h3>Il costo messo in prospettiva</h3>
+        <div class="scale-compare" id="scaleCompare">
+          <div class="col"><div class="v">350 mln</div><div class="b" data-h="100" style="background:var(--ink-3)"></div><div class="l">Costo annuo attuale<br>del sistema</div></div>
+          <div class="col"><div class="v">75 mln</div><div class="b" data-h="21.4" style="background:var(--red)"></div><div class="l">Digitalizzazione<br>(per anno)</div></div>
+          <div class="col"><div class="v">−115 mln</div><div class="b" data-h="33" style="background:var(--teal)"></div><div class="l">Risparmio annuo<br>a regime</div></div>
+        </div>
+        <p style="margin-top:44px"><b>Poco più di 1 euro l'anno per abitante.</b> Gli investimenti si ripagano con la riduzione dei costi di gestione, senza aggravio per il bilancio dello Stato. <span class="src">Nota</span> <span class="src">stima</span></p>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top:60px">
+      <h3>Rischi e contromisure</h3>
+      <p class="muted">Il rischio maggiore non è tecnico ma istituzionale: si cambia paradigma. <span class="src">Nota</span></p>
+      <table class="risks">
+        <thead><tr><th>Rischio</th><th>Contromisura</th></tr></thead>
+        <tbody>
+          <tr><td>Resistenza al cambiamento</td><td>Archivisti coinvolti dall'inizio come protagonisti; garanzie sul percorso professionale. A Venezia gli archivisti hanno aderito pienamente dopo circa un anno.</td></tr>
+          <tr><td>Coesistenza dei due modelli</td><td>Calendario di sostituzione sede per sede: tenere in vita entrambi annulla i risparmi.</td></tr>
+          <tr><td>Consistenza ignota</td><td>Sei mesi di analisi di dettaglio e cantieri pilota prima di fissare il bilancio.</td></tr>
+          <tr><td>Errori di trascrizione</td><td>Punteggi di affidabilità visibili; revisione umana mirata; ricerca per forma grafica come rete di sicurezza.</td></tr>
+          <tr><td>Risposte dell'AI non fondate</td><td>Risposte solo su passi recuperati, con citazione obbligatoria; separazione tra fonte e interpretazione.</td></tr>
+        </tbody>
+      </table>
+      <details class="more"><summary>Altri rischi</summary>
+        <table class="risks"><tbody>
+          <tr><td>Danni in lavorazione</td><td>Tracciamento con codice di ogni unità; lavorazione nelle sedi attuali; archivista in ogni cantiere.</td></tr>
+          <tr><td>Documenti fragili</td><td>Canale di alta qualità per il 5%; restauro preventivo; mappa nazionale degli interventi.</td></tr>
+          <tr><td>Squilibri territoriali</td><td>Criteri di priorità pubblici; almeno un cantiere per regione fin dalla fase 2.</td></tr>
+          <tr><td>Obsolescenza tecnologica</td><td>Master senza perdita e formati aperti; modelli sostituibili; rielaborazione periodica.</td></tr>
+          <tr><td>Privacy e dati sensibili</td><td>Livelli di accesso per documento; revisione legale dei fondi del Novecento.</td></tr>
+          <tr><td>Continuità del finanziamento</td><td>Finanziamento pluriennale legato alla dotazione esistente; rendiconti pubblici annuali.</td></tr>
+          <tr><td>Sicurezza informatica</td><td>Copie non in linea, siti separati, verifiche periodiche di integrità.</td></tr>
+        </tbody></table>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ IMPATTO ============ -->
+<section id="impatto" class="dark">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">X</span><span class="chap-t">Che cosa cambia per l'Italia</span></div>
+      <h2>Il rovesciamento di un numero</h2>
+    </div>
+    <div class="flip reveal">
+      <div><div class="big r">90%</div><p>dei documenti oggi mai consultato</p></div>
+      <div class="arrow">→</div>
+      <div><div class="big t">100%</div><p>consultabile da chiunque, ovunque nel mondo</p></div>
+    </div>
+    <div class="impact-grid">
+      <div class="card reveal"><b>Migliaia</b><span>di nuovi posti di lavoro in tutto il Paese per 15 anni</span></div>
+      <div class="card reveal"><b>−⅓</b><span>del costo di gestione del sistema archivistico a regime</span></div>
+      <div class="card reveal"><b>Decine</b><span>di complessi monumentali liberati e restituiti al pubblico</span></div>
+      <div class="card reveal"><b>1–2 mila mld</b><span>di parole: uno dei più grandi corpora storici d'Europa</span></div>
+    </div>
+    <div class="audiences reveal">
+      <div><b>Cittadini</b>Ricerca semplice, assistente, alberi genealogici, traduzione</div>
+      <div><b>Studiosi</b>Dossier, confronto di versioni, proposte di correzione riviste</div>
+      <div><b>Scuole</b>Percorsi guidati e schede “adotta un documento”</div>
+      <div><b>Imprese</b>API, dati aperti, immagini riusabili per app turistiche e tematiche</div>
+      <div><b>Amministrazioni</b>Servizi archivistici e ricerca sui propri depositi</div>
+    </div>
+    <div class="reveal">
+      <p class="quote">Un continente di conoscenza che sappiamo esistere, di cui abbiamo le chiavi, e che nessuno ha ancora esplorato.</p>
+      <div class="finale-actions">
+        <a class="btn red" href="#demo">Prova la demo “Chiedi al Senato”</a>
+        <a class="btn ghost" href="#piano">Rivedi il piano</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FONTI ============ -->
+<section id="fonti">
+  <div class="wrap">
+    <div class="grid-2">
+      <div class="reveal">
+        <div class="eyebrow">Fonti e trasparenza</div>
+        <h2>Ogni dato, con la sua origine</h2>
+        <ul class="sources">
+          <li><span class="src">Nota</span> <i>Archivio Nazionale Italiano. Nota</i>, bozza di progetto, 8 settembre 2025 (dati di consistenza: Rilevazione 2021, Ufficio Statistica MiC).</li>
+          <li><span class="src">Siav</span> Siav SpA, <i>Analisi preliminare per la digitalizzazione integrale ed il ricollocamento degli archivi di stato italiani</i>, con Allegato 1.</li>
+          <li><span class="src">Nature</span> A. Abbott, <i>The 'time machine' reconstructing ancient Venice's social networks</i>, Nature, 14 giugno 2017.</li>
+          <li><span class="src">Senato</span> F.-X. Leduc (a cura di), <i>Venezia – Senato. Deliberazioni miste. Registre XIX (1340–1341)</i>, Istituto Veneto di Scienze, Lettere ed Arti, 2004.</li>
+          <li><span class="src">Overview</span> <i>Making Historical Archives Analysable. Non-technical overview</i>, 26 novembre 2026.</li>
+          <li><span class="src">stima</span> Calcolo del progetto: 14,87 mln di faldoni × 500 immagini = 7 mld (intervallo 5–10); 220 giorni lavorativi; lettura 25 pagine/giorno, trascrizione 4 pagine/giorno.</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3>Glossario essenziale</h3>
+        <div class="gloss">
+          <div><b>Faldone</b>Contenitore con centinaia di carte; è l'unità oggi catalogata.</div>
+          <div><b>Regesto</b>Riassunto breve del contenuto di un atto.</div>
+          <div><b>HTR</b>Riconoscimento automatico della scrittura a mano.</div>
+          <div><b>CER</b>Percentuale di caratteri sbagliati in una trascrizione automatica.</div>
+          <div><b>IIIF</b>Standard internazionale per pubblicare immagini ad alta risoluzione.</div>
+          <div><b>OAIS</b>Modello di riferimento per archivi digitali di lunga durata.</div>
+          <div><b>RAG</b>AI che risponde solo sulla base di passi recuperati e li cita.</div>
+          <div><b>Polo archivistico</b>Centro moderno per il deposito degli originali, con laboratori e sale.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+    <div><a class="brand" href="#home"><span class="seal">AN</span>Archivio Nazionale Italiano Digitale</a><p style="margin-top:10px;max-width:520px">Sito dimostrativo del progetto. Numeri e stime da validare con la Direzione Generale Archivi prima della pubblicazione.</p></div>
+    <div style="text-align:right"><a class="btn sm red" href="#demo">Prova la demo</a></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-card" id="modalCard"></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/main.js?v=13"></script>
+<script src="js/demo.js?v=13"></script>
+</body>
+</html>
