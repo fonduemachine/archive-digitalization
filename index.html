@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IM+Fell+DW+Pica:ital@0;1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239b2c1f'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='white' text-anchor='middle'%3EAN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
 
@@ -297,6 +297,79 @@
       </div>
     </div>
     <p class="small muted" style="margin-top:14px;max-width:900px">Questa è una dimostrazione: nessun modello di AI è in esecuzione. Il testo latino e i voti provengono dall'edizione a stampa del registro (F.-X. Leduc, Istituto Veneto, 2004) <span class="src">Senato</span>; la carta a sinistra è una ricostruzione grafica, non l'immagine dell'originale. Punteggi di affidabilità, traduzioni e risposte illustrano come si comporterebbe il sistema.</p>
+    <a class="next" href="#reale"><span>E sui documenti veri?</span><b>Quattro carte autentiche del 1405, tradotte dall'AI</b><i>↓</i></a>
+  </div>
+</section>
+
+<!-- ============ PROVA REALE: MEMORIALI DI BOLOGNA ============ -->
+<section id="reale" class="dark">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="chap"><span class="chap-n">VII</span><span class="chap-t">Prova su documenti reali</span></div>
+      <h2>Quattro carte del 1405, tradotte dall'AI</h2>
+      <p class="lead">Fin qui era una simulazione. Questa no: sono quattro fotogrammi del microfilm dei <i>Memoriali</i> del Comune di Bologna, il registro in cui dal 1265 si trascrivevano i contratti privati. Un modello di intelligenza artificiale li ha letti e tradotti in italiano e in inglese durante una dimostrazione in diretta di tecnici italiani. Qui sotto ci sono le immagini originali e le traduzioni, così come sono uscite.</p>
+    </div>
+
+    <div class="mem-diff reveal" aria-label="Perché queste carte sono difficili">
+      <div><b>Corsiva notarile</b><span>Scrittura veloce del primo Quattrocento, lettere legate e forme che cambiano da un notaio all'altro.</span></div>
+      <div><b>Abbreviazioni ovunque</b><span>Quasi ogni parola è tronca o contratta: chi non è paleografo non legge una riga.</span></div>
+      <div><b>Latino giuridico</b><span>Formule notarili lunghe, clausole ripetute, nessun a capo e quasi nessuna punteggiatura.</span></div>
+      <div><b>Microfilm</b><span>Bianco e nero ad alto contrasto, inchiostro sbiadito, il testo della carta accanto che entra nell'inquadratura.</span></div>
+      <div><b>Sessanta righe a pagina</b><span>Due o tre atti per carta, scritti fitti fino al margine.</span></div>
+    </div>
+
+    <div class="mem-viewer reveal" id="memViewer">
+      <div class="mem-tabs" id="memTabs" role="tablist" aria-label="Scegli la carta"></div>
+      <div class="mem-main">
+        <div class="mem-img-col">
+          <div class="mem-img" id="memImg">
+            <img id="memPic" alt="" decoding="async">
+            <div class="mem-lens" id="memLens" aria-hidden="true"></div>
+          </div>
+          <div class="mem-img-bar">
+            <span class="small muted" id="memHint">Passa il cursore sulla carta per ingrandire la scrittura.</span>
+            <a class="btn sm ghost" id="memFull" href="#" target="_blank" rel="noopener">Apri a piena risoluzione ↗</a>
+          </div>
+        </div>
+        <div class="mem-read">
+          <div class="mem-head">
+            <div class="mem-kicker" id="memKicker"></div>
+            <h3 id="memTitle"></h3>
+          </div>
+          <div class="mem-acts" id="memActs"></div>
+          <div class="mem-lang" role="tablist" aria-label="Lingua della traduzione">
+            <button class="on" data-l="it" role="tab" aria-selected="true">Italiano</button>
+            <button data-l="en" role="tab" aria-selected="false">English</button>
+            <span class="mem-ai">traduzione AI, non rivista</span>
+          </div>
+          <div class="mem-text" id="memText" tabindex="0" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mem-insights">
+      <div class="reveal">
+        <h3>Che cosa si capisce in quattro pagine</h3>
+        <p class="muted">Cinque contratti datati tra il 5 gennaio e il 18 febbraio 1405, sotto papa Innocenzo VII. Nella linea del tempo il cerchio è grande quanto la somma in gioco, in lire bolognesi. Tocca un cerchio per aprire la carta.</p>
+        <div class="mem-tl" id="memTl"></div>
+      </div>
+      <div class="mem-cards">
+        <div class="card reveal"><div class="mem-big">546</div><h3>lire bolognesi</h3><p class="small">passano di mano in cinque atti: due terreni, due doti e un messale in pergamena rilegato in legno e cuoio rosso, stimato 46 lire.</p></div>
+        <div class="card reveal"><div class="mem-big">17</div><h3>monaci di mezza Europa</h3><p class="small">Nel capitolo di San Michele in Bosco votano frati venuti da</p><div class="mem-orig" id="memOrig"></div></div>
+        <div class="card reveal"><div class="mem-big">9</div><h3>città nelle clausole</h3><p class="small">Bologna, Imola, Faenza, Ferrara, Firenze, Modena, Reggio, Parma e Venezia: i contratti valgono “e generalmente ovunque”. Un indizio di quanto circolassero persone e crediti.</p></div>
+      </div>
+    </div>
+
+    <div class="mem-check reveal">
+      <div>
+        <p class="eyebrow">Dove serve ancora lo storico</p>
+        <h3>L'AI legge in pochi minuti. Lo studioso verifica.</h3>
+        <p>Le traduzioni sono sorprendentemente buone per una scrittura che pochi specialisti sanno leggere. Non sono però perfette, e il progetto non chiede di fidarsi: ogni frase resta collegata alla riga del documento, così chiunque può controllarla. Tre esempi presi da queste stesse pagine:</p>
+      </div>
+      <ol class="mem-flags" id="memFlags"></ol>
+    </div>
+
+    <p class="small muted" style="margin-top:34px;max-width:900px">Immagini: microfilm della serie <i>Ufficio dei Memoriali</i>, Archivio del Comune, conservata presso l'Archivio di Stato di Bologna, registro dell'anno 1405 (i numeri 105–108 sono quelli dei fotogrammi). Traduzioni generate da un modello di AI durante una dimostrazione pubblica e riportate senza correzioni; i riassunti degli atti sono nostri, ricavati dalle traduzioni.</p>
   </div>
 </section>
 
@@ -304,7 +377,7 @@
 <section id="ai">
   <div class="wrap">
     <div class="reveal">
-      <div class="chap"><span class="chap-n">VII</span><span class="chap-t">Il livello di intelligenza artificiale</span></div>
+      <div class="chap"><span class="chap-n">VIII</span><span class="chap-t">Il livello di intelligenza artificiale</span></div>
       <h2>Ogni risposta, con il suo documento</h2>
       <p class="lead">L'AI serve a tre cose: trovare il documento giusto tra miliardi, spiegare che cosa dice, e dimostrare su quali fonti si basa ogni risposta. La terza è quella che distingue uno strumento di ricerca da un chatbot.</p>
     </div>
@@ -356,7 +429,7 @@
 <section id="casi" class="alt">
   <div class="wrap">
     <div class="reveal">
-      <div class="chap"><span class="chap-n">VIII</span><span class="chap-t">Casi d'uso</span></div>
+      <div class="chap"><span class="chap-n">IX</span><span class="chap-t">Casi d'uso</span></div>
       <h2>Quindici modi in cui l'archivio cambia la nostra vita</h2>
       <p class="lead">Un archivio leggibile dalle macchine serve a chiunque abbia bisogno di sapere come sono andate davvero le cose: giudici, medici, ingegneri, economisti, insegnanti, famiglie.</p>
     </div>
@@ -370,7 +443,7 @@
 <section id="piano">
   <div class="wrap">
     <div class="reveal">
-      <div class="chap"><span class="chap-n">IX</span><span class="chap-t">Il piano</span></div>
+      <div class="chap"><span class="chap-n">X</span><span class="chap-t">Il piano</span></div>
       <h2>Come si fa, quanto ci vuole, quanto costa</h2>
       <p class="lead">15–20 anni: un anno di preparazione, il portale online entro 12–15 mesi, poi la scansione a pieno regime su circa 50 sedi alla volta. <span class="src">Nota</span> <span class="src">Siav</span></p>
     </div>
@@ -441,7 +514,7 @@
 <section id="impatto" class="dark">
   <div class="wrap">
     <div class="reveal">
-      <div class="chap"><span class="chap-n">X</span><span class="chap-t">Che cosa cambia per l'Italia</span></div>
+      <div class="chap"><span class="chap-n">XI</span><span class="chap-t">Che cosa cambia per l'Italia</span></div>
       <h2>Il rovesciamento di un numero</h2>
     </div>
     <div class="flip reveal">
@@ -518,5 +591,7 @@
 <script src="js/data.js?v=2"></script>
 <script src="js/main.js?v=13"></script>
 <script src="js/demo.js?v=13"></script>
+<script src="js/memoriali-testi.js?v=1"></script>
+<script src="js/memoriali.js?v=3"></script>
 </body>
 </html>
